@@ -1,5 +1,6 @@
 package rumu.booktalk.config;
 
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.stereotype.Service;
@@ -46,5 +47,25 @@ public class JwtService {
                 .expiration(expiryDate)
                 .signWith(secretKey)
                 .compact();
+    }
+
+    /**
+     * Parses and validates a JWT, then returns its claims.
+     *
+     * Signature, expiration and required issuer are verified
+     * before the claims are returned.
+     *
+     * @param token the JWT string received from the client
+     * @return validated JWT claims
+     * @throws io.jsonwebtoken.JwtException if the token is invalid or expired
+     */
+    public Claims validateToken(String token) {
+
+        return Jwts.parser()
+                .verifyWith(secretKey)
+                .requireIssuer(jwtProperties.issuer())
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
     }
 }

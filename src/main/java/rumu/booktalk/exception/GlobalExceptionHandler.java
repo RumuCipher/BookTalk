@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -23,7 +24,6 @@ import java.util.Map;
 /**
  * Handles application-specific exceptions and customizes standard
  * Spring MVC error responses for the BookTalk REST API.
- *
  * Spring MVC exceptions not explicitly overridden here are handled
  * by ResponseEntityExceptionHandler using their appropriate statuses.
  */
@@ -140,6 +140,19 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     /**
+     * Returns HTTP 403 Forbidden when an authenticated user
+     * attempts to access a resource without sufficient permissions.
+     *
+     * @param exception the access-denied exception
+     * @return a safe error message with status 403
+     */
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<Map<String, String>> handleAccessDeniedException(AccessDeniedException exception) {
+
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", "Access Denied"));
+    }
+
+    /**
      * Logs unexpected application errors and returns a generic HTTP 500 response.
      * Standard Spring MVC exceptions are handled by the superclass or their
      * more-specific handlers instead of being indiscriminately mapped to 500.
@@ -160,7 +173,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     /**
      * Returns a generic HTTP 401 response for failed authentication.
      * The same message is used for unknown accounts and incorrect
-     *
      * passwords to avoid revealing whether an email is registered.
      *
      * @return HTTP 401 with a generic error message
