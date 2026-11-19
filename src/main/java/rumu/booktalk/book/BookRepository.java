@@ -8,6 +8,9 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
  */
 public interface BookRepository extends JpaRepository<Book, Long>, JpaSpecificationExecutor<Book> {
 
-
+    /**
+     * Checks whether any book references the specified category.
+     */
+    boolean existsByCategory_CategoryId(Long categoryId);
 }
 

@@ -17,6 +17,6 @@ public class Category {
     private Long categoryId;
 
     @Setter
-    @Column(name = "category_name",nullable = false)
+    @Column(name = "category_name",nullable = false, length = 100)
     private String categoryName;
 }
