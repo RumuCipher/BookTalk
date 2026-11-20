@@ -1,10 +1,10 @@
 package rumu.booktalk.user;
 
-import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import rumu.booktalk.exception.ConstraintViolations;
 import rumu.booktalk.exception.EmailAlreadyExistsException;
 import rumu.booktalk.exception.InvalidPasswordException;
 import rumu.booktalk.user.dto.RegisterRequest;
@@ -20,35 +20,11 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private static final String EMAIL_UNIQUE_CONSTRAINT = "uk_users_email";
 
     public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
-    }
-
-
-    /**
-     * Determines whether a database error was caused by the named
-     * email uniqueness constraint, rather than another database rule.
-     *
-     * @param exception the database integrity exception to inspect
-     * @return true only when the email constraint was violated
-     */
-    private boolean isEmailUniqueConstraintViolation(
-            DataIntegrityViolationException exception) {
-
-        Throwable cause = exception;
-
-        // Spring and Hibernate may wrap the underlying SQL constraint error.
-        while (cause != null) {
-            if (cause instanceof ConstraintViolationException violation) {
-                return "uk_users_email".equals(violation.getConstraintName());
-            }
-
-            cause = cause.getCause();
-        }
-
-        return false;
     }
 
     /**
@@ -96,7 +72,7 @@ public class UserService {
         } catch (DataIntegrityViolationException exception) {
 
             // Only convert a violation of the email constraint into HTTP 409.
-            if (isEmailUniqueConstraintViolation(exception)) {
+            if (ConstraintViolations.isViolationOf(exception,  EMAIL_UNIQUE_CONSTRAINT)) {
                 throw new EmailAlreadyExistsException(
                         "An account with this email already exists"
                 );

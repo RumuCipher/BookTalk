@@ -216,4 +216,26 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(Map.of("error", exception.getMessage()));
     }
+
+    /**
+     * Returns HTTP 409 when duplicate format types are submitted.
+     */
+    @ExceptionHandler(DuplicateBookFormatException.class)
+    public ResponseEntity<Map<String, String>> handleDuplicateBookFormat(
+            DuplicateBookFormatException exception) {
+
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(Map.of("error", exception.getMessage()));
+    }
+
+    /**
+     * Returns HTTP 400 when a book format violates its business rules.
+     */
+    @ExceptionHandler(InvalidBookFormatException.class)
+    public ResponseEntity<Map<String, String>> handleInvalidBookFormat(
+            InvalidBookFormatException exception) {
+
+        return ResponseEntity.badRequest()
+                .body(Map.of("error", exception.getMessage()));
+    }
 }

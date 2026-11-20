@@ -81,10 +81,18 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**").permitAll()
 
+                        // Public category retrieval
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/categories",
                                 "/api/categories/**"
+                        ).permitAll()
+
+                        // Public book retrieval
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/books",
+                                "/api/books/**"
                         ).permitAll()
 
                         .anyRequest().authenticated()

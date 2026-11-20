@@ -1,7 +1,6 @@
 package rumu.booktalk.category;
 
 import lombok.RequiredArgsConstructor;
-import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -11,6 +10,7 @@ import rumu.booktalk.category.dto.CategoryRequest;
 import rumu.booktalk.category.dto.CategoryResponse;
 import rumu.booktalk.exception.CategoryAlreadyExistsException;
 import rumu.booktalk.exception.CategoryInUseException;
+import rumu.booktalk.exception.ConstraintViolations;
 import rumu.booktalk.exception.NotFoundException;
 
 import java.util.List;
@@ -103,7 +103,7 @@ public class CategoryService {
         } catch (DataIntegrityViolationException exception) {
 
             // A book was added after the check above; the foreign key caught it.
-            if (violatesConstraint(exception, BOOK_CATEGORY_FK)) {
+            if (ConstraintViolations.isViolationOf(exception, BOOK_CATEGORY_FK)) {
                 throw new CategoryInUseException(
                         "Cannot delete this category because books are assigned to it"
                 );
@@ -125,7 +125,7 @@ public class CategoryService {
 
         } catch (DataIntegrityViolationException exception) {
 
-            if (violatesConstraint(exception, NAME_UNIQUE_CONSTRAINT)) {
+            if (ConstraintViolations.isViolationOf(exception, NAME_UNIQUE_CONSTRAINT)) {
                 throw new CategoryAlreadyExistsException(
                         "A category with this name already exists"
                 );
@@ -134,26 +134,6 @@ public class CategoryService {
             // Preserve unrelated database integrity failures.
             throw exception;
         }
-    }
-
-    /**
-     * Checks whether a database error was caused by one specific named constraint.
-     * Other integrity failures must not be misreported as this one.
-     */
-    private boolean violatesConstraint(
-            DataIntegrityViolationException exception,
-            String constraintName) {
-
-        Throwable cause = exception;
-
-        while (cause != null) {
-            if (cause instanceof ConstraintViolationException violation) {
-                return constraintName.equals(violation.getConstraintName());
-            }
-            cause = cause.getCause();
-        }
-
-        return false;
     }
 
     /**

@@ -14,7 +14,10 @@ import java.math.BigDecimal;
 @Table(
         name = "book_formats",
         uniqueConstraints = {
-                @UniqueConstraint(columnNames = {"book_id", "format_type"})
+                @UniqueConstraint(
+                        name = "uk_book_formats_book_format_type",
+                        columnNames = {"book_id", "format_type"}
+                )
         }
 )
 public class BookFormat {
