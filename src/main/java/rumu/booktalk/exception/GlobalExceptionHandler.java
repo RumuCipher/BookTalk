@@ -238,4 +238,15 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return ResponseEntity.badRequest()
                 .body(Map.of("error", exception.getMessage()));
     }
+
+    /**
+     * Returns HTTP 400 when pagination or sorting parameters are invalid.
+     */
+    @ExceptionHandler(InvalidPaginationParameterException.class)
+    public ResponseEntity<Map<String, String>> handleInvalidPaginationParameter(
+            InvalidPaginationParameterException exception) {
+
+        return  ResponseEntity.badRequest()
+                .body(Map.of("error", exception.getMessage()));
+    }
 }
