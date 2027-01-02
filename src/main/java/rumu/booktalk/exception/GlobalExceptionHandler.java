@@ -249,4 +249,28 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return  ResponseEntity.badRequest()
                 .body(Map.of("error", exception.getMessage()));
     }
+
+    /**
+     * Returns HTTP 409 when book already exits in wishlist.
+     */
+    @ExceptionHandler(BookAlreadyInWishlistException.class)
+    public ResponseEntity<Map<String, String>> handleBookAlreadyInWishlist(
+            BookAlreadyInWishlistException exception
+    ) {
+
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(Map.of("error", exception.getMessage()));
+    }
+
+    /**
+     * Returns HTTP 409 when adding books in wishlist hits the threshold.
+     */
+    @ExceptionHandler(WishListLimitExceededException.class)
+    public ResponseEntity<Map<String, String>> handleWishListLimitExceeded(
+            WishListLimitExceededException exception
+    ) {
+
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(Map.of("error", exception.getMessage()));
+    }
 }
